@@ -29,7 +29,7 @@ and, for an unmapped codebase, `brownfield-mapping.md`. This command only change
 
 ## Steps
 
-1. Read the description. Read `.specs/project/RULES.md` and `STATE.md` when they exist.
+1. Read the description. Read `.specs/project/RULES.md` and `DECISIONS.md` (or the old `STATE.md`) when they exist.
 2. Read the code that the feature touches: the entry points, the layer it lives in, the closest existing feature, and
    anything reusable. In a repository with no `.specs/codebase/`, do a light brownfield mapping of just that area.
 3. Read the `## Standards` section of the `CLAUDE.md` (the subproject's, in a monorepo) and load each bound skill that
@@ -41,6 +41,8 @@ and, for an unmapped codebase, `brownfield-mapping.md`. This command only change
    what is reused from the repository, each decision with its reason. Match the existing structure of the project.
 6. Write `tasks.md`: atomic tasks `T1..Tn`, each with what, where, depends on, reuses and **Done when**. Keep status
    `pending`. Trace each task to the requirement IDs it covers. Order them so each one leaves the code working.
+   Group them in waves, each with its `Read` line, as in `references/tasks.md` of `tlc-spec-driven`; number the sections of
+   `design.md` so the waves can point to them.
 7. Check that every requirement is covered by a task and every task by a requirement. Fix gaps before finishing.
 8. Do not commit `.specs/` and do not execute any task.
 

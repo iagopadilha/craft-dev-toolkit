@@ -6,8 +6,8 @@
 
 ## Tasks format (orchestrated run)
 
-When an orchestrator such as Rolo Loop runs the project, `tasks.md` uses THIS format (it wins over the template further down; without an orchestrator, use the template further down).
-The orchestrator's engine reads it: with Rolo Loop, `harness tasks waves <slug>` turns it into waves of parallel executors.
+When an orchestrator such as Rollo Loop runs the project, `tasks.md` uses THIS format (it wins over the template further down; without an orchestrator, use the template further down).
+The orchestrator's engine reads it: with Rollo Loop, `harness tasks waves <slug>` turns it into waves of parallel executors.
 
 ```markdown
 ### T1: <one deliverable> [P]
@@ -26,7 +26,7 @@ The orchestrator's engine reads it: with Rolo Loop, `harness tasks waves <slug>`
 - **Done when** is observable behaviour (a command, a response, a screen). No "tests pass" line.
 - **No tests in a project without tests**: if the project has no test suite, no task adds one.
 - **Status** (`pending|running|done|failed`) is written by the orchestrator; the spec-writer leaves `pending`.
-- Check the plan before approving (with Rolo Loop: `harness tasks waves <slug>`): a cycle, an unknown dependency or a missing file is a problem, and there are no waves.
+- Check the plan before approving (with Rollo Loop: `harness tasks waves <slug>`): a cycle, an unknown dependency or a missing file is a problem, and there are no waves.
 
 ---
 
@@ -99,7 +99,18 @@ Then, in the `tasks.md`, always include:
 
 Keep it sequential only when the tracks genuinely share state: a shared migration, a shared schema, or a foundation module every other task imports (then that foundation is `WAVE 0`).
 
-### 5. ASK About MCPs and Skills
+### 5. Group Into Waves
+
+A wave is what one chat executes before a checkpoint ([session-handoff.md](session-handoff.md)). Wave 1 has no pending dependency; each later wave depends only on earlier ones.
+
+- **Size:** it fits comfortably in one chat, with the code it has to read. Join small waves that touch the same area; split one that needs many unrelated files.
+- **Result:** prefer waves that end in something observable (a route that answers, a screen that opens) over one layer at a time.
+- **`Read:`** lists the requirement IDs and design sections the wave uses, and any other file it needs. The next chat reads that, not the whole spec. If in doubt, include it.
+- **`Note:`** is added during execution, when an earlier wave discovers something this one must know.
+
+In a wave, `[P]` tasks can run in parallel. The tracks of step 4 are the parallel split inside a wave.
+
+### 6. ASK About MCPs and Skills
 
 **CRITICAL**: Before execution, ask the user:
 
@@ -117,6 +128,23 @@ Keep it sequential only when the tracks genuinely share state: a shared migratio
 
 **Design**: `.specs/features/<slug>/design.md`
 **Status**: Draft | Approved | In Progress | Done
+
+---
+
+## Waves
+
+### Wave 1: [What it delivers]
+
+**Tasks**: T1, T2, T3
+**Read**: spec [FEAT]-01..03, design §2, §3.1
+**Status**: pending | in progress | done
+
+### Wave 2: [What it delivers]
+
+**Tasks**: T4, T5
+**Read**: spec [FEAT]-04, design §3.2
+**Note**: [added by an earlier wave, when there is something to know]
+**Status**: pending
 
 ---
 
@@ -162,6 +190,7 @@ T8 → T9
 **Depends on**: None
 **Reuses**: `src/existing/BaseInterface.ts`
 **Requirement**: [FEAT]-01
+**Status**: pending
 
 **Tools**:
 

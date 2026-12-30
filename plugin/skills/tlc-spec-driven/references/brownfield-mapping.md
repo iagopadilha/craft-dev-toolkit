@@ -6,7 +6,7 @@
 
 ## Process
 
-Before starting, check if the `codenavi` skill is available for code exploration (see Skill Integrations in SKILL.md). If available, prefer it for all discovery and navigation tasks below.
+For a large repository, send read-only subagents to explore and write from their conclusions (see Skill Integrations in SKILL.md). Otherwise use the built-in tools in [code-analysis.md](code-analysis.md).
 
 **High-level approach:**
 

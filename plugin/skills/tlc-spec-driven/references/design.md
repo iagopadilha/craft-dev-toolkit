@@ -42,6 +42,10 @@ Each component: Purpose, Location, Interfaces, Dependencies, What it reuses.
 
 If the feature involves data, define models before implementation.
 
+### 6. Number the Sections
+
+Number the headings of `design.md` (`## 3. Components`, `### 3.2 PaymentService`). Each wave in `tasks.md` points to the sections it needs, so a chat reads only those.
+
 ---
 
 ## Template: `.specs/features/<slug>/design.md`
