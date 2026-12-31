@@ -1,41 +1,38 @@
-# Context Limits
+# Context
 
-## File Size Limits
+The goal is to load only what the current wave needs, whatever the size of the model's window. A bigger window is slack for a wave that grew, not a reason to skip the checkpoint.
 
-| File            | Max Tokens | ~Words | Warning At  |
-| --------------- | ---------- | ------ | ----------- |
-| PROJECT.md      | 2,000      | 1,200  | 1,600 (80%) |
-| PROJECT.md (short, orchestrated project) | 450 | 300 | 400 |
-| ROADMAP.md      | 3,000      | 1,800  | 2,400       |
-| STATE.md        | 10,000     | 6,000  | 7,000 (70%) |
-| spec.md         | 5,000      | 3,000  | 4,000       |
-| design.md       | 8,000      | 4,800  | 6,400       |
-| tasks.md        | 10,000     | 6,000  | 8,000       |
-| STACK.md        | 2,000      | 1,200  | 1,600       |
-| ARCHITECTURE.md | 4,000      | 2,400  | 3,200       |
-| CONVENTIONS.md  | 3,000      | 1,800  | 2,400       |
-| STRUCTURE.md    | 2,000      | 1,200  | 1,600       |
-| TESTING.md      | 4,000      | 2,400  | 3,200       |
-| INTEGRATIONS.md | 5,000      | 3,000  | 4,000       |
+## No size limit on spec, design and tasks
 
-## Context Zones
+These files hold the context the work depends on. Never cut or summarize them to save tokens. What is controlled is **how much of them is read at a time**:
 
-🟢 **Healthy** (<40k total): Silent
-🟡 **Moderate** (40-60k): Discrete footer note
-🔴 **Critical** (>60k): Active warning, suggest optimization
+- requirements have IDs and design sections are numbered, so a wave can point to them;
+- each wave in `tasks.md` has a `Read:` line with the IDs and sections it uses;
+- on a long file, find the section and read that range, not the whole file.
 
-## Monitoring
+If the `Read:` line is not enough to do a task, read more and fix the line. Missing context costs more than tokens.
 
-Display context status in footer when >40k:
+## Files read in every session
 
-```
-📊 Context: 52k tokens (moderate)
-  - STATE.md: 8k (yellow zone)
-  - tasks.md: 11k (ok)
-  - Total: 52k / 200k (26%)
-```
+| File | Guidance | When it grows |
+| --- | --- | --- |
+| `RULES.md` | ~600 words | Merge similar rules |
+| `DECISIONS.md` | ~1,500 tokens | Archive replaced entries ([decisions.md](decisions.md)) |
+| `HANDOFF.md` | ~800 tokens | Remove history, keep what the next wave needs |
+| `PROJECT.md` | ~2,000 tokens (~300 words in an orchestrated project) | Move detail to `docs/codebase/` |
+| `ROADMAP.md` | ~3,000 tokens | Shorten finished milestones |
 
-## Principles
+These numbers are a signal to review the file, never a reason to drop necessary context.
 
-**Target:** <40k tokens loaded (20% of window)
-**Reserve:** 160k+ tokens for work, reasoning, outputs
+## Heavy exploration goes to a subagent
+
+Build logs, wide searches and reading many files fill the chat faster than the code being written. When the answer needs more than a handful of files and only the conclusion matters, send a read-only subagent (for example `Explore`). Ask for file paths, line numbers and the conclusion, not file contents.
+
+Do it yourself when the target is already known or when you will edit those files next.
+
+## Signs that a wave is too big
+
+- The context was compacted before the wave ended.
+- The same files are being read again to recover the thread.
+
+Finish the current task, checkpoint, and split the rest of the wave in `tasks.md`.

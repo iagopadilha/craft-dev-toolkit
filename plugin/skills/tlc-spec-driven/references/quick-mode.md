@@ -69,7 +69,7 @@ Examples:
 
 ### 6. Track
 
-Update `.specs/project/STATE.md` with quick task record (see state-management.md Quick Tasks section).
+Write SUMMARY.md with what was done and the commit. Add to `.specs/project/DECISIONS.md` only if the task produced a decision or lesson that passes its conditions (see [decisions.md](decisions.md)).
 
 ---
 
@@ -120,7 +120,7 @@ Quick tasks live separately from planned features:
 - **Max 1 hour** — If longer, scope is wrong
 - **No design decisions** — If you're choosing between approaches, use full pipeline
 - **No new dependencies** — Adding packages needs full pipeline review
-- **Track everything** — Even quick tasks get commits and STATE.md entries
+- **Track everything** — Even quick tasks get a commit and a SUMMARY.md
 
 ---
 

@@ -46,7 +46,7 @@ Edit only inside the feature's `PATHS` (spec metadata) and only inside the repos
 
 ### 1. Pick Task
 
-From tasks.md (if exists) or from the execution plan above. User specifies ("implement T3") or suggest next available.
+From the current wave of tasks.md (if exists) or from the execution plan above. User specifies ("implement T3", "wave 2") or suggest next available. Read what the wave's `Read:` line points to before the first task.
 
 ### 2. Check Dependencies
 
@@ -158,15 +158,22 @@ for reuse across multiple endpoints.
 
 During implementation, you will notice things that could be improved, refactored, or added. **Do not act on them.** Instead:
 
-- If it's a bug: note it in STATE.md as a blocker or use quick mode
-- If it's an improvement: note it in STATE.md under "Deferred Ideas" or "Lessons Learned"
+- If it's a bug that blocks the work: note it in HANDOFF.md under `Open`. Otherwise use quick mode
+- If it's an improvement: note it in ROADMAP.md under "Future Considerations"
+- If it would make another feature fail the same way: record a lesson in DECISIONS.md
 - If it's related to the current task: only include it if it's in the "Done when" criteria
 
 **The heuristic:** "Is this in my task definition?" If no, don't touch it.
 
 ### 9. Update Task Status
 
-Mark task complete in tasks.md. Update requirement traceability in spec.md if requirement IDs are used.
+Mark the task `done` in tasks.md right after its commit, never in a batch at the end: a compaction gives no warning. Update requirement traceability in spec.md if requirement IDs are used.
+
+### 10. Checkpoint at the End of the Wave
+
+When the last task of the wave is done, follow [session-handoff.md](session-handoff.md): save what outlives the wave, overwrite HANDOFF.md, stop and suggest `/clear`. Do not start the next wave in the same chat unless the user asked for it. Under an orchestrator, skip this step.
+
+A feature with no `tasks.md` is a single wave: no checkpoint, unless the user pauses.
 
 ---
 
@@ -209,4 +216,4 @@ Mark task complete in tasks.md. Update requirement traceability in spec.md if re
 - **Stay surgical** — Touch only what's necessary
 - **Commit per task** — Clean git history enables bisect and rollback
 - **Never "while I'm here"** — Scope creep during implementation is the #1 quality killer
-- **Learn from mistakes** — If something goes wrong, add a Lesson Learned to STATE.md
+- **Learn from mistakes** — If something goes wrong, and another feature could repeat it, add a lesson to DECISIONS.md

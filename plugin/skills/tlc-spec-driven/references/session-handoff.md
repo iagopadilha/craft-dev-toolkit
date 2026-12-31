@@ -1,73 +1,85 @@
-# Session Handoff
+# Checkpoint and Handoff
 
-## Pause Work
+A feature is executed in **waves** ([tasks.md](tasks.md)). The end of a wave is a **checkpoint**: save what matters to files, stop, and let the next wave start in a clean chat. The chat is disposable; the files are what remains.
 
-**Trigger:** "Pause work", "End session", "Create handoff"
+**Under an orchestrator** none of this applies: it controls the waves and owns the state. Do not stop at waves and do not write a feature `HANDOFF.md`.
 
-**Purpose:** Checkpoint current state for resumption.
+## Files
 
-**Output:** `.specs/HANDOFF.md` (overwrites previous)
+| File | Answers | Lifetime |
+| --- | --- | --- |
+| `.specs/features/<slug>/tasks.md` | What is done and what is left | The whole feature |
+| `.specs/features/<slug>/HANDOFF.md` | What the next chat needs to continue | Overwritten at every checkpoint |
+| `.specs/project/DECISIONS.md` | What the project decided and why | Permanent ([decisions.md](decisions.md)) |
 
-**Size target:** ~500 tokens
+## At the end of a wave
 
-**Structure:**
+1. Confirm every task of the wave is committed and `done` in `tasks.md`.
+2. Save what outlives this wave **before** overwriting the handoff:
+   - it applies to the whole project: `DECISIONS.md`;
+   - it changes a later wave: a `Note:` line in that wave, in `tasks.md`;
+   - it changes what is being built: `spec.md` or `design.md`.
+3. Read the current `HANDOFF.md`. Carry over what is still open, then overwrite the file.
+4. Stop and tell the user, in two or three lines: what the wave delivered, what the next one is, and that they can run `/clear` and say "continue".
+
+Small waves can share a checkpoint. If the user asked for several waves at once ("run everything", "until wave 4"), save at every checkpoint and go on without stopping. After the last wave there is no `/clear` to suggest: go to validation (when it was asked for) and delete the feature's `HANDOFF.md`.
+
+## In the middle of a wave
+
+Compaction gives no warning, so do not leave the state for the end:
+
+- update the task status in `tasks.md` as soon as each task is committed;
+- write a user decision to its file when it is given.
+
+**"Pause work", "end session", "create handoff":** write the handoff right away, with the interrupted task under `In progress`.
+
+## HANDOFF.md
 
 ```markdown
-# Handoff
+# Handoff: [feature]
 
-**Date:** [ISO timestamp]
-**Feature:** [feature name]
-**Task:** [task identifier] - [brief status]
+> What the next chat needs to continue. Overwritten at every checkpoint. History: git and tasks.md.
 
-## Completed ✓
+**Updated:** [YYYY-MM-DD HH:MM]
+**Branch:** [branch] at [short commit]
+**Finished:** Wave [N] - [name]
+**Next:** Wave [N+1] - [name], starting at [T-id]
 
-- [Completed work item]
-- [Completed work item]
+## What the next wave needs to know
 
-## In Progress
+- [What now exists and how to use it: file, function, route, contract]
+- [Behavior discovered in the code that the spec does not say]
+- [What was tried and did not work, and why]
 
-- [Current work] ([percentage or status])
-- Specific location: [file:line if applicable]
+## In progress
 
-## Pending
+- [Only when a task was interrupted: T-id, file:line, what is missing]
 
-- [Next immediate step]
-- [Following step]
+## Open
 
-## Blockers
+- [Blocker or question waiting for the user, and what it blocks]
 
-- [Blocker description] - [impact]
+## Uncommitted
 
-## Context
-
-- Branch: [git branch if applicable]
-- Uncommitted: [files with changes]
-- Related decisions: [STATE.md references if applicable]
+- [Files, and why they were left that way]
 ```
 
-**Instructions:**
+Leave out a section that has nothing.
 
-- Before clearing context, write any user decision made in chat into STATE.md (or RULES.md if it is a permanent limit) right now; the chat is what compaction loses
-- Focus on actionable information for resumption
-- Include specific file/line references where relevant
-- Note uncommitted changes explicitly
-- Reference related STATE.md entries if applicable
+**Size:** usually up to ~800 tokens, but this is guidance, not a limit. Include all the context the next wave needs. If the next chat would have to investigate again, the handoff is too short. Point to files and sections instead of copying them, and leave out the story of what was done: the commits tell it.
 
-## Resume Work
+## Resume
 
-**Trigger:** "Resume work", "Continue", "Load handoff"
+**Triggers:** "Resume work", "Continue", a new chat on a feature in progress, and **after a compaction** (the summary keeps the task but can lose the rules of this skill).
 
-**Process:**
+1. Read `RULES.md` and `DECISIONS.md`, when they exist.
+2. Read the feature's `HANDOFF.md`, then the next wave in `tasks.md`.
+3. Read only what the wave's `Read:` line points to.
+4. **Check against git before editing:** current branch, uncommitted files and latest commits.
+   - Task committed but still open in `tasks.md`: mark it `done`, do not redo it.
+   - Uncommitted work that belongs to the current task: keep it and finish it.
+   - Changes you cannot explain: stop and ask. Never discard them.
+   - The handoff disagrees with git: git wins.
+5. New chat: say where it stopped and what comes next, and wait for the go-ahead (skip the wait if the user already said to continue). After a compaction in the middle of a wave, just continue.
 
-1. Load `.specs/project/RULES.md` first (limiting rules, if it exists)
-2. Load HANDOFF.md
-3. Load STATE.md for context (only the "now"; closed phases live in `phases/`)
-3. Summarize current position
-4. Propose next action
-
-**Response pattern:**
-
-- "Resuming [feature] at [task]"
-- "Completed: [summary]"
-- "Next: [immediate action]"
-- "Continue with [specific step]?"
+With no feature `HANDOFF.md`, rebuild the position from `tasks.md` and git. A project may still have the old `.specs/HANDOFF.md`: read it, and write the new one in the feature folder at the next checkpoint.

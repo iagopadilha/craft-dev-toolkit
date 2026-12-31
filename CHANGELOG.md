@@ -5,6 +5,10 @@ All notable changes are listed here, newest first. The format follows Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+
+- `tlc-spec-driven` runs in waves with a checkpoint at the end of each one: `HANDOFF.md` per feature for the next chat, `DECISIONS.md` in place of `STATE.md` (an old `STATE.md` is still read, and split on the first write), and each wave in `tasks.md` says what to read. Spec, design and tasks have no size limit. `/spec-run wave` runs one wave.
+
 ### Added
 
 - Git shortcut commands on top of the `github` skill: `/branch-from-dev`, `/branch-from-dev-pr`, `/branch-from-dev-merge`, `/dev-pr-main`, `/dev-merge-main`, `/pr`, `/pull`, `/sync-dev`, `/clean-branches`, `/hotfix`. They read the work from the git state, name the branch themselves and need no arguments. Engine in the `git-shortcuts` skill.

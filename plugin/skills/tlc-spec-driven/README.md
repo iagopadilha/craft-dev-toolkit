@@ -72,7 +72,7 @@ The skill creates a `.specs/` directory to organize all project documentation:
 ├── project/
 │   ├── PROJECT.md      # Vision, goals, tech stack, constraints (short vision + pointers when an orchestrator runs the project)
 │   ├── ROADMAP.md      # Milestones, features, status tracking
-│   └── STATE.md        # Persistent memory: decisions, blockers, learnings, todos, deferred ideas
+│   └── DECISIONS.md    # What the project decided and why
 │
 ├── codebase/           # LEGACY location; new brownfield maps go to docs/codebase/ at the project root
 │   ├── STACK.md        # Technology stack and dependencies
@@ -88,7 +88,8 @@ The skill creates a `.specs/` directory to organize all project documentation:
 │       ├── spec.md     # Requirements with traceable IDs (FEAT-01, AUTH-02...)
 │       ├── context.md  # User decisions for gray areas (only when needed)
 │       ├── design.md   # Architecture and components (only for large/complex)
-│       └── tasks.md    # Atomic tasks with dependencies (only for large/complex)
+│       ├── tasks.md    # Tasks grouped in waves, with status (only for large/complex)
+│       └── HANDOFF.md  # What the next chat needs; overwritten at every checkpoint
 │
 └── quick/              # Ad-hoc tasks (quick mode)
     └── NNN-slug/
@@ -158,7 +159,7 @@ Plan → Implement → Verify → Commit → Next
 **Key principles:**
 
 - **Surgical changes** — Only touch required files
-- **No scope creep** — If it's not in the task, don't touch it. Capture ideas in STATE.md as Deferred Ideas
+- **No scope creep** — If it's not in the task, don't touch it. Capture ideas in ROADMAP.md, under Future Considerations
 - **Verify before commit** — Check all "Done when" criteria
 - **Atomic git commits** — One task = one commit, following [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
@@ -203,9 +204,9 @@ These trigger patterns help the agent recognize your intent, but you don't need 
 | `Create roadmap`, `Plan features`            | Create ROADMAP.md with milestones and features        |
 | `Map codebase`, `Analyze existing code`      | Create 7 brownfield docs for existing projects        |
 | `Document concerns`, `Find tech debt`        | Identify and document codebase risks                  |
-| `Record decision`, `Log blocker`, `Add todo` | Add entries to STATE.md                               |
-| `Pause work`, `End session`                  | Create handoff for session continuity                 |
-| `Resume work`, `Continue`                    | Load previous state and continue                      |
+| `Record decision`, `Record lesson`           | Add an entry to DECISIONS.md                          |
+| `Checkpoint`, `Pause work`, `End session`    | Write the feature's HANDOFF.md                        |
+| `Resume work`, `Continue`                    | Read the handoff, check it against git and continue   |
 
 ### Feature-Level (auto-sized)
 
@@ -298,43 +299,34 @@ Agent: Quick Task: Persist dark mode preference
        ✅ Committed: fix(theme): persist dark mode preference to localStorage
 ```
 
-### Session Continuity
+### Checkpoint and Continuity
 
 ```
-You: Pause work
+Agent: Wave 1 done: login route answering (T1, T2, T3 committed).
+       Next: Wave 2 - login screen (T4, T5).
+       Saved in HANDOFF.md. You can run /clear and say "continue".
 
-Agent: ✅ Created .specs/HANDOFF.md
-       - Feature: user-authentication
-       - Completed: T1, T2 (committed)
-       - In progress: T3 (70%)
-       - Next session: Continue T3, then T4
+--- /clear ---
 
---- Later, new session ---
+You: Continue
 
-You: Resume work
-
-Agent: Resuming user-authentication at T3
-       - Completed: T1 (auth interface), T2 (token storage)
-       - In progress: T3 - auth service at src/services/auth.service.ts:45
-       - Next: Complete T3, then T4 (parallel with T5)
-
-       Continue with T3?
+Agent: user-authentication, Wave 2 - login screen.
+       Branch feat/user-authentication, nothing uncommitted.
+       Next: T4, the form in src/pages/login. Shall I start?
 ```
 
 ## 🧠 Context Management
 
-The skill is designed to work within context limits:
+Each wave of `tasks.md` runs in one chat and says what to read. The chat is disposable; the files are what remains.
 
-| Load Strategy          | Documents                                   | Tokens |
-| ---------------------- | ------------------------------------------- | ------ |
-| **Base load** (always) | PROJECT.md, ROADMAP.md, STATE.md            | ~15k   |
-| **On-demand**          | Current spec, context, design, or tasks     | +5-10k |
-| **Never simultaneous** | Multiple feature specs or architecture docs | —      |
+| When                   | What is read                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| **Always**             | RULES.md, PROJECT.md, ROADMAP.md, DECISIONS.md                                        |
+| **On resume**          | The feature's HANDOFF.md and the next wave in tasks.md                                |
+| **During the wave**    | The spec requirements and design sections in the wave's `Read:` line                  |
+| **Never simultaneous** | Multiple feature specs or architecture docs                                           |
 
-**Target:** <40k tokens loaded (20% of context)
-**Reserve:** 160k+ tokens for work, reasoning, outputs
-
-When context exceeds 40k tokens, the skill displays a status indicator and suggests optimizations.
+Spec, design and tasks have no size limit. HANDOFF.md and DECISIONS.md have a suggested size, never at the cost of necessary context.
 
 ## 🔗 Skill Integrations
 
@@ -343,9 +335,8 @@ TLC Spec-Driven works even better when combined with complementary skills:
 | Skill              | Integration                                                                       |
 | ------------------ | --------------------------------------------------------------------------------- |
 | **mermaid-studio** | Diagrams — architecture overviews, data flows, sequence diagrams                  |
-| **codenavi**       | Code exploration — brownfield mapping, pattern identification, dependency tracing |
 
-The skill automatically detects if these are installed and delegates specialized tasks to them. If not installed, it falls back gracefully and recommends them once per session.
+The skill automatically detects if it is installed and delegates diagrams to it. If not installed, it falls back gracefully and recommends it once per session. Wide code exploration goes to a read-only subagent.
 
 ## 📚 Reference Files
 
@@ -364,10 +355,10 @@ The skill includes detailed reference documentation loaded on-demand:
 | `implement.md`          | Execute: implementation + verification + atomic commits                |
 | `validate.md`           | Feature validation and interactive UAT                                 |
 | `quick-mode.md`         | Express lane for ad-hoc tasks                                          |
-| `session-handoff.md`    | Pause/resume work process                                              |
-| `state-management.md`   | Persistent memory: decisions, blockers, lessons, todos, deferred ideas |
+| `session-handoff.md`    | Waves, checkpoint, HANDOFF.md and resuming                             |
+| `decisions.md`          | DECISIONS.md, RULES.md and moving from the old STATE.md                |
 | `coding-principles.md`  | Behavioral guidelines for implementation                               |
-| `context-limits.md`     | Token budget and monitoring                                            |
+| `context-limits.md`     | What to read, and when to use a subagent                               |
 | `code-analysis.md`      | Available tools and fallbacks                                          |
 
 ## ⚡ Tips for Best Results

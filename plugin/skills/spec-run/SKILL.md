@@ -27,7 +27,8 @@ tasks, no test runs unless the spec specifies a validation phase or the user ask
 | `/spec-run` | the next pending task whose dependencies are done |
 | `/spec-run until T3` (or `até T3`) | every pending task up to and including `T3`, in dependency order, then stops |
 | `/spec-run only T2 T4` (or `só T2 T4`) | only those tasks (stop and report if a dependency is not done) |
-| `/spec-run all` (or `tudo`) | every pending task |
+| `/spec-run wave` (or `wave 2`) | the next wave (or the named one), then the checkpoint |
+| `/spec-run all` (or `tudo`) | every pending task, saving the handoff at each checkpoint without stopping |
 | `/spec-run from T4` | `T4` and everything after it |
 
 When the request is unclear, run the next task only.
@@ -46,7 +47,10 @@ new tasks with the next free ID, then run the part you were asked to run. Say in
 4. Check the **Done when** by reading the code against it. Run typecheck and lint of the touched files when the project
    has cheap scripts for it.
 5. One atomic commit for the task: `type(<feature>): T3 <title>`, staged by file name, never `.specs/`.
-6. Set the task `Status` to `done` in `tasks.md` and note any decision in `STATE.md`.
+6. Set the task `Status` to `done` in `tasks.md` right after the commit. A decision that matters to other
+   features goes to `DECISIONS.md`.
+7. When a wave ends or the run stops, write the feature's `HANDOFF.md` as in `references/session-handoff.md` of
+   `tlc-spec-driven`.
 
 A failure on a task (typecheck, lint, a Done-when you cannot satisfy): fix it once, and if it still fails mark the task
 `failed`, stop and report. Do not move on and do not revalidate on your own.
@@ -54,4 +58,4 @@ A failure on a task (typecheck, lint, a Done-when you cannot satisfy): fix it on
 ## Output
 
 At the stop point: tasks done, the commit hashes, the tasks still pending and the next one to run. If the last pending
-task is done, suggest `/quality-gate`.
+task is done, suggest `/quality-gate`; if a wave ended and others remain, suggest `/clear` and then `/spec-run wave`.

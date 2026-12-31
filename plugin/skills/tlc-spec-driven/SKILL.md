@@ -54,10 +54,10 @@ Plan and implement projects with precision. Granular tasks. Clear dependencies. 
 ```
 .specs/
 ├── project/
-│   ├── PROJECT.md      # Vision & goals (when an orchestrator such as Rolo Loop runs the project: short context for subagents, see references/project-init.md)
+│   ├── PROJECT.md      # Vision & goals (when an orchestrator such as Rollo Loop runs the project: short context for subagents, see references/project-init.md)
 │   ├── RULES.md       # Limiting rules of the app, when it exists: ALWAYS read, any phase/feature
 │   ├── ROADMAP.md      # Features & milestones
-│   └── STATE.md        # Memory: decisions, blockers, lessons, todos, deferred ideas
+│   └── DECISIONS.md    # What the project decided and why (only what matters to other features)
 ├── codebase/           # LEGACY location of the brownfield map; new maps go to docs/codebase/ at the project root
 │   ├── STACK.md
 │   ├── ARCHITECTURE.md
@@ -71,7 +71,8 @@ Plan and implement projects with precision. Granular tasks. Clear dependencies. 
 │       ├── spec.md     # Requirements with traceable IDs
 │       ├── context.md  # User decisions for gray areas (only when discuss is triggered)
 │       ├── design.md   # Architecture & components (only for Large/Complex)
-│       └── tasks.md    # Atomic tasks with verification (only for Large/Complex)
+│       ├── tasks.md    # Tasks grouped in waves, with status (only for Large/Complex)
+│       └── HANDOFF.md  # What the next chat needs to continue; overwritten at every checkpoint
 └── quick/              # Ad-hoc tasks (quick mode)
     └── NNN-slug/
         ├── TASK.md
@@ -100,16 +101,17 @@ Plan and implement projects with precision. Granular tasks. Clear dependencies. 
 - RULES.md (if exists, read FIRST: limiting rules; wins over spec/design/tasks; conflict = ask the user)
 - PROJECT.md (if exists)
 - ROADMAP.md (when planning/working on features)
-- STATE.md (persistent memory)
+- DECISIONS.md (if exists; a project that still has the old STATE.md: read it, see [decisions.md](references/decisions.md))
 
 **On-demand load:**
 
 - Codebase docs (when working in existing project)
 - CONCERNS.md (when planning features that touch flagged areas, estimating risk, or modifying fragile components)
+- HANDOFF.md of the feature (when resuming it)
 - spec.md (when working on specific feature)
 - context.md (when designing or implementing from user decisions)
 - design.md (when implementing from design)
-- tasks.md (when executing tasks)
+- tasks.md (when executing tasks: the current wave and what its `Read:` line points to)
 
 **Never load simultaneously:**
 
@@ -117,9 +119,20 @@ Plan and implement projects with precision. Granular tasks. Clear dependencies. 
 - Multiple architecture docs
 - Archived documents
 
-**Target:** <40k tokens total context
-**Reserve:** 160k+ tokens for work, reasoning, outputs
-**Monitoring:** Display status when >40k (see [context-limits.md](references/context-limits.md))
+Spec, design and tasks have no size limit; read the part the wave needs. See [context-limits.md](references/context-limits.md).
+
+## Waves and Checkpoints
+
+A **wave** is a group of tasks that can start once the previous wave is done, and that fits comfortably in one chat. The end of a wave is a **checkpoint**:
+
+1. The wave's tasks are committed and `done` in `tasks.md`.
+2. What outlives the wave is saved: `DECISIONS.md` for the project, a `Note:` in the later wave it affects.
+3. `HANDOFF.md` is overwritten with what the next wave needs.
+4. Stop and suggest `/clear`. In the new chat, "continue" reads the files, checks them against git and starts the next wave.
+
+If the user asked for more than one wave, save at each checkpoint and go on without stopping. Under an orchestrator this section does not apply: it controls the waves. Details: [session-handoff.md](references/session-handoff.md).
+
+**After a compaction**, treat the work as resumed: read this file again, then the feature's files, and check them against git before continuing.
 
 ## Commands
 
@@ -130,9 +143,10 @@ Plan and implement projects with precision. Granular tasks. Clear dependencies. 
 | Create roadmap, plan features | [roadmap.md](references/roadmap.md) |
 | Map codebase, analyze existing code | [brownfield-mapping.md](references/brownfield-mapping.md) |
 | Document concerns, find tech debt, what's risky | [concerns.md](references/concerns.md) |
-| Record decision, log blocker, add todo | [state-management.md](references/state-management.md) |
-| Record rule, "never/always" project limit | [state-management.md](references/state-management.md) (section Limiting Rules) |
-| Pause work, end session | [session-handoff.md](references/session-handoff.md) |
+| Record decision, record lesson | [decisions.md](references/decisions.md) |
+| Log blocker, open question | [session-handoff.md](references/session-handoff.md) (section `Open`) |
+| Record rule, "never/always" project limit | [decisions.md](references/decisions.md) (section `RULES.md`) |
+| Checkpoint, pause work, end session | [session-handoff.md](references/session-handoff.md) |
 | Resume work, continue | [session-handoff.md](references/session-handoff.md) |
 
 **Feature-level (auto-sized):**
@@ -154,7 +168,7 @@ Two ideas that make a spec schedulable, whether one person or many agents run it
 
 **Scope guard (`PATHS`).** The implementer edits only inside the feature's `PATHS`. Out-of-scope file needed? Stop and ask. This is a prompt rule by default.
 
-**Optional: enforce it with a `PreToolUse` hook.** A `PreToolUse` hook is a script the harness runs before every tool call; exiting with code 2 blocks the call and the stderr message goes back to the agent. It turns the scope rule from "the agent should obey" into "the agent cannot disobey". Typical rules: block edits outside the active feature's `PATHS`, block `git push`, block writes to production. It can be set in the agent's or skill's frontmatter (`hooks: PreToolUse`) or in `settings.json`. An orchestrator such as Rolo Loop ships a ready one (a guard hook that reads the scope file under `.specs/project/` with the `PATHS` per feature); if you run under one you can reuse it, otherwise write a small script with the same contract (JSON on stdin, exit 2 to block). Never assume the hook exists: if it is absent, the prompt rule above is all there is.
+**Optional: enforce it with a `PreToolUse` hook.** A `PreToolUse` hook is a script the harness runs before every tool call; exiting with code 2 blocks the call and the stderr message goes back to the agent. It turns the scope rule from "the agent should obey" into "the agent cannot disobey". Typical rules: block edits outside the active feature's `PATHS`, block `git push`, block writes to production. It can be set in the agent's or skill's frontmatter (`hooks: PreToolUse`) or in `settings.json`. An orchestrator such as Rollo Loop ships a ready one (a guard hook that reads the scope file under `.specs/project/` with the `PATHS` per feature); if you run under one you can reuse it, otherwise write a small script with the same contract (JSON on stdin, exit 2 to block). Never assume the hook exists: if it is absent, the prompt rule above is all there is.
 
 **Failure policy (when a verification fails).** A fixable failure (compile, lint, type error) goes back to the implementer with the error, up to 2 attempts. A contradiction that cannot be fixed (the spec requires something a project rule forbids, e.g. a file the lint/build rejects) is not retried: stop on the first failure, record why, and ask the user. Never "fix" it by deleting the project rule or the requested file.
 
@@ -177,9 +191,9 @@ When the feature touches frontend or backend code, **load the dev skill of the f
 
 Whenever the workflow requires creating or updating a diagram (architecture overviews, data flows, component diagrams, sequence diagrams, etc.), **always** check if the `mermaid-studio` skill is installed in the user's environment before proceeding. If it is installed, delegate all diagram creation and rendering to it. If it is not installed, proceed with inline mermaid code blocks as usual and recommend the user install `mermaid-studio` for richer diagram capabilities (rendering to SVG/PNG, validation, theming, etc.). Display this recommendation at most once per session.
 
-### Code Exploration → codenavi
+### Code exploration → subagent
 
-Whenever the workflow requires exploring or discovering things in an existing repository (brownfield mapping, code reuse analysis, pattern identification, dependency tracing, etc.), **always** check if the `codenavi` skill is installed in the user's environment before proceeding. If it is installed, delegate code exploration and navigation tasks to it. If it is not installed, fall back to the built-in code analysis tools (see [code-analysis.md](references/code-analysis.md)) and recommend the user install `codenavi` for more effective codebase exploration. Display this recommendation at most once per session.
+Wide exploration (brownfield mapping, reuse analysis, dependency tracing) goes to a read-only subagent that returns paths, lines and the conclusion. A lookup whose target you already know is done directly. See [context-limits.md](references/context-limits.md) and [code-analysis.md](references/code-analysis.md).
 
 ## Knowledge Verification Chain
 
@@ -201,7 +215,7 @@ Step 5: Flag as uncertain → "I'm not certain about X — here's my reasoning, 
 
 ## Output Behavior
 
-**Model guidance:** After completing lightweight tasks (validation, state updates, session handoff), naturally mention once that such tasks work well with faster/cheaper models. Track in STATE.md under `Preferences` to avoid repeating. For heavy tasks (brownfield mapping, complex design), briefly note the reasoning requirements before starting.
+**Model guidance:** After completing lightweight tasks (validation, state updates, session handoff), naturally mention once that such tasks work well with faster/cheaper models. At most once per session. For heavy tasks (brownfield mapping, complex design), briefly note the reasoning requirements before starting.
 
 Be conversational, not robotic. Don't interrupt workflow—add as a natural closing note. Skip if user seems experienced or has already acknowledged the tip.
 
