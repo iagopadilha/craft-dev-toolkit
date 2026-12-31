@@ -9,7 +9,7 @@
       "name": "craft-dev-toolkit",
       "source": "./plugin",
       "description": "Backend, frontend, GitHub, spec-driven planning, flow validation and Playwright skills, free of any company's names, with the craft binary. Company rules plug in through standards slots bound in the project's CLAUDE.md.",
-      "version": "0.4.0"
+      "version": "0.5.0"
     }
   ]
 }

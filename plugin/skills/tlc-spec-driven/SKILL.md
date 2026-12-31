@@ -1,6 +1,6 @@
 ---
 name: tlc-spec-driven
-description: Project and feature planning in 4 adaptive phases - Specify, Design, Tasks, Execute - auto-sized by complexity, with atomic tasks, atomic commits, requirement traceability and persistent memory across sessions. Stack-agnostic. Use for (1) new projects (vision, goals, roadmap), (2) mapping an existing codebase, (3) planning a feature (requirements, design, tasks), (4) implementing with verification, (5) quick ad-hoc tasks, (6) tracking decisions/blockers/deferred ideas, (7) pausing/resuming work. Triggers: "initialize project", "map codebase", "specify feature", "discuss feature", "design", "tasks", "implement", "validate", "verify work", "UAT", "quick fix", "quick task", "pause work", "resume work". Not for architecture decomposition analysis.
+description: Project and feature planning in 4 adaptive phases - Specify, Design, Tasks, Execute - auto-sized by complexity, with tasks grouped in waves, a checkpoint and handoff at the end of each wave, atomic commits, requirement traceability and persistent memory across sessions. Stack-agnostic. Use for (1) new projects (vision, goals, roadmap), (2) mapping an existing codebase, (3) planning a feature (requirements, design, tasks), (4) implementing with verification, (5) quick ad-hoc tasks, (6) tracking decisions/blockers/deferred ideas, (7) pausing/resuming work. Triggers: "initialize project", "map codebase", "specify feature", "discuss feature", "design", "tasks", "implement", "validate", "verify work", "UAT", "quick fix", "quick task", "pause work", "resume work". Not for architecture decomposition analysis.
 license: CC-BY-4.0
 metadata:
   author: Felipe Rodrigues - github.com/felipfr
@@ -14,6 +14,15 @@ metadata:
 > **only when the spec specifies it or the user says** it is needed. Without that it does not run. A reported failure: fix it and stop, without
 > revalidating on your own. CI covers the rest.
 
+> **Rule on waves and handoff (default, the user does not have to ask).**
+> A feature with `tasks.md` is **always** split into waves, and the end of every wave is a **checkpoint**: save what matters, overwrite the feature's
+> `HANDOFF.md`, stop and suggest `/clear`. A feature with no `tasks.md` is a single wave: write `HANDOFF.md` only if the work stops before it is
+> finished. Before calling a wave done, confirm on disk that `HANDOFF.md` describes the next one. See [Waves and Checkpoints](#waves-and-checkpoints).
+> Exceptions: quick mode, and a project run by an orchestrator.
+>
+> **Phase and wave are different things.** The **phases** are the four of the method (Specify, Design, Tasks, Execute). The **waves** are the parts
+> of Execute. Never call a group of tasks a phase.
+
 # Tech Lead's Club - Spec-Driven Development
 
 Plan and implement projects with precision. Granular tasks. Clear dependencies. Right tools. Zero ceremony.
@@ -25,6 +34,8 @@ Plan and implement projects with precision. Granular tasks. Clear dependencies. 
    required      optional*      optional*     required
 
 * Agent auto-skips when scope doesn't need it
+
+EXECUTE = wave 1 → checkpoint → /clear → wave 2 → checkpoint → /clear → ...
 ```
 
 ## Auto-Sizing: The Core Principle
@@ -43,6 +54,7 @@ Plan and implement projects with precision. Granular tasks. Clear dependencies. 
 - **Specify and Execute are always required** — you always need to know WHAT and DO it
 - **Design is skipped** when the change is straightforward (no architectural decisions, no new patterns)
 - **Tasks is skipped** when there are ≤3 obvious steps (they become implicit in Execute)
+- **Waves are not optional** when there is a `tasks.md`: the Tasks phase is not complete until every task belongs to a wave
 - **Discuss is triggered within Specify** only when the agent detects ambiguous gray areas that need user input
 - **Interactive UAT is triggered within Execute** only for user-facing features with complex behavior
 - **Quick mode** is the express lane — for bug fixes, config changes, and small tweaks
@@ -182,7 +194,7 @@ This skill coexists with other skills. Before specific tasks, check if complemen
 
 When the feature touches frontend or backend code, **load the dev skill of the feature's stack (`backend-dev` or `frontend-dev`) from Specify onwards, not only at Execute**; they read the project's standards slots (the `## Standards` section of its `CLAUDE.md`), so this skill never names a company skill. `frontend-dev` is for React/Vite/TS, `backend-dev` for .NET/NestJS. Both are optional: if not installed, follow the project conventions and say so. Effects on each phase:
 
-- **Specify (first step):** read `Conformance:` in the project `CLAUDE.md` (rules N0 of the dev skills). **Missing and about to edit files = ask the user once** (read-only questions proceed) whether the project is already on the new standard (`STANDARD`) or legacy (`LEGACY`), explaining why; use `"${CLAUDE_PLUGIN_ROOT}/bin/craft.exe" classify_structure` for the evidence and record the answer with `--write`. Then read the "Reuse map" and `.specs/project/RULES.md`; requirements reuse what already exists instead of re-specifying it. Declare the feature `PATHS`: work happens only inside them and only in repo code. If `${CLAUDE_PLUGIN_ROOT}` is empty or not expanded, use the `TOOLKIT:` path given in the prompt, or locate this plugin's folder (`~/.claude/plugins/cache/**/craft-dev-toolkit/*/` (older installs: `**/claude-craft-kit/*/`)).
+- **Specify (first step):** read `Conformance:` in the project `CLAUDE.md` (rules N0 of the dev skills). **Missing and about to edit files = ask the user once** (read-only questions proceed) whether the project is already on the new standard (`STANDARD`) or legacy (`LEGACY`), explaining why; use `"${CLAUDE_PLUGIN_ROOT}/bin/craft.exe" classify_structure` for the evidence and record the answer with `--write`. Then read the "Reuse map" and `.specs/project/RULES.md`; requirements reuse what already exists instead of re-specifying it. Declare the feature `PATHS`: work happens only inside them and only in repo code. If `${CLAUDE_PLUGIN_ROOT}` is empty or not expanded, use the `TOOLKIT:` path given in the prompt, or locate this plugin's folder (`~/.claude/plugins/cache/**/craft-dev-toolkit/*/`).
 - **Design:** in a `STANDARD` project add a section `Outside the standard (to refactor in this feature)` listing only the files/classes the feature will touch that are out of the dev skill's pattern (logic in component, giant service, vague names, nested classes), with the planned moves (smell -> technique -> pattern). In a `LEGACY` project there is no such section: old files get a minimal edit, the new code follows the project's existing pattern, and anything that should be refactored is an attention point for the user. Pieces the feature does **not** touch are never planned, in either case.
 - **Tasks:** (STANDARD only) each piece in that section becomes a task `refactor <piece> to the standard` placed **before** the task that adds behaviour to it, with `Done when` describing preserved behaviour (regression offered, not a test task).
 - **Execute:** new code and touched pieces end in the dev skill's pattern; delivery carries `Verification:` and `Regression:` lines.
