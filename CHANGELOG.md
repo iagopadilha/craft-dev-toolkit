@@ -5,8 +5,13 @@ All notable changes are listed here, newest first. The format follows Keep a Cha
 
 ## [Unreleased]
 
+### Security
+
+- Updated `serde_json` to a version without the published RustSec advisories.
+
 ### Changed
 
+- `HANDOFF.md` names the repository, branch, commit and folder of the work, one line per repository.
 - `tlc-spec-driven` runs in waves with a checkpoint at the end of each one: `HANDOFF.md` per feature for the next chat, `DECISIONS.md` in place of `STATE.md` (an old `STATE.md` is still read, and split on the first write), and each wave in `tasks.md` says what to read. Spec, design and tasks have no size limit. `/spec-run wave` runs one wave.
 
 ### Added

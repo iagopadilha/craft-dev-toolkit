@@ -41,7 +41,7 @@ Compaction gives no warning, so do not leave the state for the end:
 > What the next chat needs to continue. Overwritten at every checkpoint. History: git and tasks.md.
 
 **Updated:** [YYYY-MM-DD HH:MM]
-**Branch:** [branch] at [short commit]
+**Repository:** [repo name], branch [branch] at [short commit], folder [local folder or worktree]
 **Finished:** Wave [N] - [name]
 **Next:** Wave [N+1] - [name], starting at [T-id]
 
@@ -64,7 +64,7 @@ Compaction gives no warning, so do not leave the state for the end:
 - [Files, and why they were left that way]
 ```
 
-Leave out a section that has nothing.
+Leave out a section that has nothing. When the feature touches more than one repository, repeat the `Repository` line for each one, the repository that holds `.specs/` first, and name the repository in the notes that belong to only one of them.
 
 **Size:** usually up to ~800 tokens, but this is guidance, not a limit. Include all the context the next wave needs. If the next chat would have to investigate again, the handoff is too short. Point to files and sections instead of copying them, and leave out the story of what was done: the commits tell it.
 
@@ -75,7 +75,7 @@ Leave out a section that has nothing.
 1. Read `RULES.md` and `DECISIONS.md`, when they exist.
 2. Read the feature's `HANDOFF.md`, then the next wave in `tasks.md`.
 3. Read only what the wave's `Read:` line points to.
-4. **Check against git before editing:** current branch, uncommitted files and latest commits.
+4. **Check against git before editing:** confirm you are in the repository and folder of the handoff (each one, when there are several), then the current branch, uncommitted files and latest commits.
    - Task committed but still open in `tasks.md`: mark it `done`, do not redo it.
    - Uncommitted work that belongs to the current task: keep it and finish it.
    - Changes you cannot explain: stop and ask. Never discard them.

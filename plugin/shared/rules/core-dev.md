@@ -4,7 +4,7 @@
 edit the source file and run the script. -->
 
 Each skill works on its own; the other skills mentioned here are optional ("if present, use it"). Nothing below requires an external tool.
-Script commands use `${CLAUDE_PLUGIN_ROOT}`: if it is empty or not expanded, use the `TOOLKIT:` path given in the prompt, or locate this plugin's folder (`~/.claude/plugins/cache/**/craft-dev-toolkit/*/` (older installs: `**/claude-craft-kit/*/`)).
+Script commands use `${CLAUDE_PLUGIN_ROOT}`: if it is empty or not expanded, use the `TOOLKIT:` path given in the prompt, or locate this plugin's folder (`~/.claude/plugins/cache/**/craft-dev-toolkit/*/`).
 
 ### N0. Project conformance and scope (read before anything else)
 What the agent may do depends on whether the project follows the new standard or is legacy. This lives in the project `CLAUDE.md`, section `Conformance:`.
