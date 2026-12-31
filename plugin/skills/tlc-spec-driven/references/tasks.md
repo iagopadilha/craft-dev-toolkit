@@ -80,7 +80,7 @@ What MUST be done before this task can start?
 
 ### 4. Create Execution Plan
 
-Group tasks into phases. Identify what can run in parallel.
+Put the tasks in order. Identify what can run in parallel.
 
 **DEFAULT: describe the parallel tracks the shape allows, but do not assume they will run in parallel.** Anthropic's guidance ("When to fold subagents into your main agent loop", 2026-10-22) is one executor walking the tasks in order unless parallel work has a measured payoff. So `tasks.md` always states the tracks it *could* split into (an explicit plan is still part of a complete `tasks.md`), and the orchestrator's plan decides (`split=none|group|task`): the default is ONE executor for the whole list, in order; a track becomes its own executor only when the plan says so.
 
@@ -92,17 +92,18 @@ The shape allows independent tracks when ANY of these hold:
 
 Then, in the `tasks.md`, always include:
 
-1. An **execution map** at the top: which tracks are parallel, which waves are sequential (`WAVE 0` setup → `WAVE 1` parallel tracks → `WAVE 2` closeout).
+1. An **execution map** at the top: which tracks are parallel, which waves are sequential (setup → parallel tracks → closeout).
 2. **Track grouping by effort**, so a track can be handed to one agent as a whole unit. Group cheap tracks together and keep expensive ones alone.
 3. A **suggested agent allocation** (e.g. "4 agents: `[A1,A2]` · `[B1,B2]` · `[B3,C1]` · `[D1,D2]`").
 4. An explicit **isolation statement**: which files each track owns, and whether a git worktree / lock is needed. If two tracks touch the same file, they are NOT parallel — merge them or serialize them.
 
-Keep it sequential only when the tracks genuinely share state: a shared migration, a shared schema, or a foundation module every other task imports (then that foundation is `WAVE 0`).
+Keep it sequential only when the tracks genuinely share state: a shared migration, a shared schema, or a foundation module every other task imports (then that foundation is the first wave).
 
 ### 5. Group Into Waves
 
 A wave is what one chat executes before a checkpoint ([session-handoff.md](session-handoff.md)). Wave 1 has no pending dependency; each later wave depends only on earlier ones.
 
+- **Mandatory:** every task belongs to exactly one wave, even when the feature has a single wave.
 - **Size:** it fits comfortably in one chat, with the code it has to read. Join small waves that touch the same area; split one that needs many unrelated files.
 - **Result:** prefer waves that end in something observable (a route that answers, a screen that opens) over one layer at a time.
 - **`Read:`** lists the requirement IDs and design sections the wave uses, and any other file it needs. The next chat reads that, not the whole spec. If in doubt, include it.
@@ -135,49 +136,16 @@ In a wave, `[P]` tasks can run in parallel. The tracks of step 4 are the paralle
 
 ### Wave 1: [What it delivers]
 
-**Tasks**: T1, T2, T3
+**Tasks**: T1 → T2 → T3 (in order)
 **Read**: spec [FEAT]-01..03, design §2, §3.1
 **Status**: pending | in progress | done
 
 ### Wave 2: [What it delivers]
 
-**Tasks**: T4, T5
+**Tasks**: T4 [P], T5 [P] → T6 (T4 and T5 can run in parallel)
 **Read**: spec [FEAT]-04, design §3.2
 **Note**: [added by an earlier wave, when there is something to know]
 **Status**: pending
-
----
-
-## Execution Plan
-
-### Phase 1: Foundation (Sequential)
-
-Tasks that must be done first, in order.
-```
-
-T1 → T2 → T3
-
-```
-
-### Phase 2: Core Implementation (Parallel OK)
-After foundation, these can run in parallel.
-
-```
-
-     ┌→ T4 ─┐
-
-T3 ──┼→ T5 ─┼──→ T8
-└→ T6 ─┘
-T7 ──────→
-
-```
-
-### Phase 3: Integration (Sequential)
-Bringing it all together.
-
-```
-
-T8 → T9
 
 ---
 
@@ -263,27 +231,6 @@ T8 → T9
 - [ ] The call returns the result the acceptance criteria describe
 
 **Commit**: `feat([scope]): [description]`
-
----
-
-## Parallel Execution Map
-
-Visual representation of what can run simultaneously:
-
-```
-
-Phase 1 (Sequential):
-  T1 ──→ T2 ──→ T3
-
-Phase 2 (Parallel):
-  T3 complete, then:
-    ├── T4 [P]
-    ├── T5 [P]  } Can run simultaneously
-    └── T6 [P]
-
-Phase 3 (Sequential):
-  T4, T5, T6 complete, then:
-    T7 ──→ T8
 
 ```
 

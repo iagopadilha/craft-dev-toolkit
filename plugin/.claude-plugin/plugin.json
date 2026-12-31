@@ -1,6 +1,6 @@
 {
   "name": "craft-dev-toolkit",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Development standards for AI coding agents, packaged as skills (backend .NET and NestJS, frontend React and Vite, Git and GitHub, spec-driven planning, flow validation, Playwright) with a small binary behind them (craft). Company rules plug in through standards slots that each project binds in its CLAUDE.md. Written in the Claude Code plugin format.",
   "author": {
     "name": "Iago Boardman Padilha"

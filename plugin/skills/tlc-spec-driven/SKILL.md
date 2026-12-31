@@ -1,6 +1,6 @@
 ---
 name: tlc-spec-driven
-description: Project and feature planning in 4 adaptive phases - Specify, Design, Tasks, Execute - auto-sized by complexity, with atomic tasks, atomic commits, requirement traceability and persistent memory across sessions. Stack-agnostic. Use for (1) new projects (vision, goals, roadmap), (2) mapping an existing codebase, (3) planning a feature (requirements, design, tasks), (4) implementing with verification, (5) quick ad-hoc tasks, (6) tracking decisions/blockers/deferred ideas, (7) pausing/resuming work. Triggers: "initialize project", "map codebase", "specify feature", "discuss feature", "design", "tasks", "implement", "validate", "verify work", "UAT", "quick fix", "quick task", "pause work", "resume work". Not for architecture decomposition analysis.
+description: Project and feature planning in 4 adaptive phases - Specify, Design, Tasks, Execute - auto-sized by complexity, with tasks grouped in waves, a checkpoint and handoff at the end of each wave, atomic commits, requirement traceability and persistent memory across sessions. Stack-agnostic. Use for (1) new projects (vision, goals, roadmap), (2) mapping an existing codebase, (3) planning a feature (requirements, design, tasks), (4) implementing with verification, (5) quick ad-hoc tasks, (6) tracking decisions/blockers/deferred ideas, (7) pausing/resuming work. Triggers: "initialize project", "map codebase", "specify feature", "discuss feature", "design", "tasks", "implement", "validate", "verify work", "UAT", "quick fix", "quick task", "pause work", "resume work". Not for architecture decomposition analysis.
 license: CC-BY-4.0
 metadata:
   author: Felipe Rodrigues - github.com/felipfr
@@ -14,6 +14,15 @@ metadata:
 > **only when the spec specifies it or the user says** it is needed. Without that it does not run. A reported failure: fix it and stop, without
 > revalidating on your own. CI covers the rest.
 
+> **Rule on waves and handoff (default, the user does not have to ask).**
+> A feature with `tasks.md` is **always** split into waves, and the end of every wave is a **checkpoint**: save what matters, overwrite the feature's
+> `HANDOFF.md`, stop and suggest `/clear`. A feature with no `tasks.md` is a single wave: write `HANDOFF.md` only if the work stops before it is
+> finished. Before calling a wave done, confirm on disk that `HANDOFF.md` describes the next one. See [Waves and Checkpoints](#waves-and-checkpoints).
+> Exceptions: quick mode, and a project run by an orchestrator.
+>
+> **Phase and wave are different things.** The **phases** are the four of the method (Specify, Design, Tasks, Execute). The **waves** are the parts
+> of Execute. Never call a group of tasks a phase.
+
 # Tech Lead's Club - Spec-Driven Development
 
 Plan and implement projects with precision. Granular tasks. Clear dependencies. Right tools. Zero ceremony.
@@ -25,6 +34,8 @@ Plan and implement projects with precision. Granular tasks. Clear dependencies. 
    required      optional*      optional*     required
 
 * Agent auto-skips when scope doesn't need it
+
+EXECUTE = wave 1 → checkpoint → /clear → wave 2 → checkpoint → /clear → ...
 ```
 
 ## Auto-Sizing: The Core Principle
@@ -43,6 +54,7 @@ Plan and implement projects with precision. Granular tasks. Clear dependencies. 
 - **Specify and Execute are always required** — you always need to know WHAT and DO it
 - **Design is skipped** when the change is straightforward (no architectural decisions, no new patterns)
 - **Tasks is skipped** when there are ≤3 obvious steps (they become implicit in Execute)
+- **Waves are not optional** when there is a `tasks.md`: the Tasks phase is not complete until every task belongs to a wave
 - **Discuss is triggered within Specify** only when the agent detects ambiguous gray areas that need user input
 - **Interactive UAT is triggered within Execute** only for user-facing features with complex behavior
 - **Quick mode** is the express lane — for bug fixes, config changes, and small tweaks
